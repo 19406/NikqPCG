@@ -13,7 +13,8 @@ __pycache__/
 # Outputs
 outputs/
 
-# Processed dataset
+# dataset
+data/raw/
 data/processed/
 
 # OS

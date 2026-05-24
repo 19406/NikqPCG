@@ -1,8 +1,6 @@
-from pathlib import Path
-
-import torch
 from PIL import Image
 from config import IDX_TO_TILE, ASSET_DIR, SAVE_DIR, TILE_SIZE, TILE_MAPPING
+from utils.encoding import tensor_to_grid
 
 TILE_ASSETS = {
     ".": Image.open(ASSET_DIR / "empty.png"),
@@ -14,19 +12,12 @@ TILE_ASSETS = {
 }
 
 # ======================================
-# Tensor-based Visualization
+# Shared render function
 # ======================================
 
-def tensor_to_grid(tensor):
-    if isinstance(tensor, torch.Tensor):
-        tensor = tensor.detach().cpu()
-
-    grid = tensor.argmax(dim=0)
-    return grid.numpy()
-
-def render_level(tensor, tile_size=TILE_SIZE):
-    grid = tensor_to_grid(tensor)
-    height, width = grid.shape
+def render_grid(grid, tile_size=TILE_SIZE):
+    height = len(grid)
+    width = len(grid[0])
     canvas = Image.new("RGBA", (width * tile_size, height * tile_size))
 
     for y in range(height):
@@ -38,6 +29,14 @@ def render_level(tensor, tile_size=TILE_SIZE):
             canvas.paste(tile_image, (x * tile_size, y * tile_size))
 
     return canvas
+
+# ======================================
+# Tensor-based Visualization
+# ======================================
+
+def render_level(tensor, tile_size=TILE_SIZE):
+    grid = tensor_to_grid(tensor)
+    return render_grid(grid, tile_size)
 
 def save_rendered_level(tensor, filename="level.png"):
     image = render_level(tensor)
@@ -60,19 +59,7 @@ def level_string_to_grid(level_str):
 
 def render_level_string(level_str, tile_size=TILE_SIZE):
     grid = level_string_to_grid(level_str)
-    height = len(grid)
-    width = len(grid[0])
-    canvas = Image.new("RGBA", (width * tile_size, height * tile_size))
-
-    for y in range(height):
-        for x in range(width):
-            tile_idx = grid[y][x]
-            tile_char = IDX_TO_TILE[tile_idx]
-            tile_image = TILE_ASSETS[tile_char]
-            tile_image = tile_image.resize((tile_size, tile_size))
-            canvas.paste(tile_image, (x * tile_size, y * tile_size))
-
-    return canvas
+    return render_grid(grid, tile_size)
 
 def save_rendered_level_string(level_str, filename="level.png"):
     image = render_level_string(level_str)

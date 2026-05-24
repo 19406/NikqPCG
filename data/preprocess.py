@@ -1,7 +1,6 @@
-from pathlib import Path
-
 import torch
 import torch.nn.functional as F
+from utils.encoding import level_to_tensor
 
 from config import TILE_MAPPING, RAW_DATA_DIR, PROCESSED_DATA_DIR, NUM_TILE_TYPES
 
@@ -23,10 +22,9 @@ def one_hot_encode(tensor, num_classes=NUM_TILE_TYPES):
 
 def process_file(path):
     with open(path, "r") as f:
-        lines = [line.strip() for line in f.readlines()]
+        level_str = f.read().strip()
 
-    tensor = encode_level(lines)
-    tensor = one_hot_encode(tensor)
+    tensor = level_to_tensor(level_str)
     save_path = PROCESSED_DATA_DIR / f"{path.stem}.pt"
     torch.save(tensor, save_path)
     print(f"Processed: {path.name}")

@@ -24,10 +24,16 @@ TILE_MAPPING = {
     "G": 5,
 }
 
-IDX_TO_TILE = {
-    v: k
-    for k, v in TILE_MAPPING.items()
-}
+TILE_WEIGHTS = torch.tensor([
+    1.0,     # .
+    2.0,   # X
+    200.0,   # C
+    200.0,   # E
+    500.0,   # P
+    500.0,   # G
+])
+
+IDX_TO_TILE = {v: k for k, v in TILE_MAPPING.items()}
 
 # =========================================================
 # Model
@@ -49,7 +55,7 @@ BETA = 0.001
 # Generation
 # =========================================================
 
-NUM_GENERATED_LEVELS = 5
+NUM_GENERATED_LEVELS = 10
 
 # =========================================================
 # Paths
@@ -82,8 +88,13 @@ WALKABLE_TILES = {
     "P",
     "G",
 }
-MAX_JUMP_HEIGHT = 3
-MAX_JUMP_DISTANCE = 4
+GRAVITY = 1
+MAX_FALL_SPEED = 3
+MOVE_SPEED = 1
+JUMP_VELOCITY = -3
+AIR_ACCEL = 1
+MAX_AIR_SPEED = 2
+MAX_COINS = 10
 
 # =========================================================
 # Visualization

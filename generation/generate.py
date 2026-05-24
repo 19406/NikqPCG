@@ -4,28 +4,11 @@ import torch
 import torch.nn.functional as F
 
 from models.vae import VAE
+from utils.encoding import tensor_to_level
 from generation.latent_sampling import sample_random_latent
-from config import DEVICE, LATENT_DIM, IDX_TO_TILE, GENERATED_LEVEL_DIR, NUM_GENERATED_LEVELS
-from evaluation.playability import is_playable
+from config import DEVICE, LATENT_DIM, GENERATED_LEVEL_DIR, NUM_GENERATED_LEVELS
 from utils.visualization import save_rendered_level_string
-
-def tensor_to_level(tensor):
-    """
-    tensor shape:
-    (C, H, W)
-    """
-
-    tensor = tensor.argmax(dim=0)
-
-    lines = []
-    for row in tensor:
-        line = ""
-        for tile_idx in row:
-            line += IDX_TO_TILE[int(tile_idx)]
-
-        lines.append(line)
-
-    return "\n".join(lines)
+from validation.playability import is_playable
 
 def find_valid_positions(grid):
     """
@@ -53,7 +36,7 @@ def fix_level(level_str):
     lines = level_str.split("\n")
 
     grid = []
-
+    
     # remove old P/G
     for line in lines:
         line = line.replace("P", ".")
@@ -104,9 +87,7 @@ def generate_level(model):
         generated = model.decode(z)
         generated = F.softmax(generated, dim=1)
         level = tensor_to_level(generated[0])
-
-        level = fix_level(level)
-
+        # level = fix_level(level)
         return level
 
 def main():
@@ -122,11 +103,10 @@ def main():
         print(f"LEVEL {i+1}")
         print("=" * 50)
         print(level)
-        if is_playable(level): print("Playable!")
-        else: print("Invalid level!")
-
-        save_level(level, f"generated_{i+1:03d}.txt")
-        save_rendered_level_string(level, f"generated_{i+1:03d}.png")
+        playable, reason = is_playable(level, debug=True)
+        if not playable: print(reason)
+        save_level(level, f"generated_{i+1:04d}.txt")
+        save_rendered_level_string(level, f"generated_{i+1:04d}.png")
 
 if __name__ == "__main__":
     main()
